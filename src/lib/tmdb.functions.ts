@@ -60,9 +60,13 @@ const tvToSummary = (t: TmdbTv): MediaSummary => ({
 });
 
 async function fetchList(path: string): Promise<MediaSummary[]> {
-  const data = await tmdb<{ results: (TmdbMovie & { media_type?: string })[] }>(path);
   const isTvPath = path.includes("/tv/");
-  return data.results.map((r) => (isTvPath ? tvToSummary(r as TmdbTv) : movieToSummary(r)));
+  if (isTvPath) {
+    const data = await tmdb<{ results: TmdbTv[] }>(path);
+    return data.results.map(tvToSummary);
+  }
+  const data = await tmdb<{ results: TmdbMovie[] }>(path);
+  return data.results.map(movieToSummary);
 }
 
 export const getTrending = createServerFn({ method: "GET" })
