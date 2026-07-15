@@ -158,3 +158,57 @@ export const getAnime = createServerFn({ method: "GET" })
         .map(toSummary),
     };
   });
+
+// ---------- Discover ----------
+
+export interface AnimeDiscoverParams {
+  genre?: string;
+  year?: number;
+  minRating?: number;
+  sort?: string;
+  format?: string;
+  page?: number;
+}
+
+const animeDiscoverSchema = z.object({
+  genre: z.string().optional(),
+  year: z.coerce.number().optional(),
+  minRating: z.coerce.number().optional(),
+  sort: z.string().optional(),
+  format: z.string().optional(),
+  page: z.coerce.number().optional(),
+});
+
+export const discoverAnime = createServerFn({ method: "GET" })
+  .inputValidator((i: AnimeDiscoverParams) => animeDiscoverSchema.parse(i))
+  .handler(async ({ data }) => {
+    const q = `query($sort:[MediaSort],$genre:String,$year:Int,$score:Int,$format:MediaFormat,$page:Int){
+      Page(perPage:24, page:$page){
+        pageInfo { hasNextPage currentPage lastPage }
+        media(type:ANIME, sort:$sort, genre:$genre, seasonYear:$year, averageScore_greater:$score, format:$format){
+          ${LITE_FIELDS}
+        }
+      }
+    }`;
+    const variables: Record<string, unknown> = {
+      sort: [data.sort || "POPULARITY_DESC"],
+      page: data.page ?? 1,
+    };
+    if (data.genre) variables.genre = data.genre;
+    if (data.year) variables.year = data.year;
+    if (data.minRating) variables.score = Math.round(data.minRating * 10) - 1;
+    if (data.format) variables.format = data.format;
+    const res = await anilist<{
+      Page: { pageInfo: { hasNextPage: boolean; currentPage: number; lastPage: number }; media: AniMediaLite[] };
+    }>(q, variables);
+    return {
+      results: res.Page.media.map(toSummary),
+      totalPages: res.Page.pageInfo.lastPage,
+    };
+  });
+
+export const getAnimeGenres = createServerFn({ method: "GET" }).handler(async () => {
+  const q = `query { GenreCollection }`;
+  const res = await anilist<{ GenreCollection: string[] }>(q, {});
+  return res.GenreCollection.filter((g) => g && g !== "Hentai");
+});

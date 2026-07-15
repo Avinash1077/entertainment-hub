@@ -19,10 +19,17 @@ export function Header() {
     navigate({ to: "/search", search: { q: value } });
   };
 
+  const navItems = [
+    { to: "/" as const, label: "Home" },
+    { to: "/movies" as const, label: "Movies" },
+    { to: "/tv" as const, label: "TV" },
+    { to: "/anime" as const, label: "Anime" },
+  ];
+
   return (
     <header className="sticky top-0 z-40 glass-strong">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2 shrink-0">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
+        <Link to="/" className="flex shrink-0 items-center gap-2">
           <div
             className="grid h-9 w-9 place-items-center rounded-lg"
             style={{ background: "var(--gradient-brand)", boxShadow: "var(--shadow-glow)" }}
@@ -34,7 +41,27 @@ export function Header() {
           </span>
         </Link>
 
-        <form onSubmit={submit} className="flex-1">
+        <nav className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto text-sm">
+          {navItems.map((n) => {
+            const active = n.to === "/" ? pathname === "/" : pathname.startsWith(n.to);
+            return (
+              <Link
+                key={n.to}
+                to={n.to}
+                className={
+                  "shrink-0 rounded-full px-3 py-1.5 transition-colors " +
+                  (active
+                    ? "bg-white/10 text-foreground"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                {n.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <form onSubmit={submit} className="ml-auto min-w-0 flex-1 max-w-md">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -46,26 +73,6 @@ export function Header() {
             />
           </div>
         </form>
-
-        <nav className="hidden items-center gap-1 text-sm md:flex">
-          {[
-            { to: "/", label: "Home" },
-            { to: "/search", label: "Browse", search: { q: "trending" } },
-          ].map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className={
-                "rounded-full px-3 py-1.5 transition-colors " +
-                (pathname === n.to
-                  ? "bg-white/10 text-foreground"
-                  : "text-muted-foreground hover:text-foreground")
-              }
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
       </div>
     </header>
   );

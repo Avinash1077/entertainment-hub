@@ -191,3 +191,55 @@ export const getMovie = createServerFn({ method: "GET" })
 export const getTv = createServerFn({ method: "GET" })
   .inputValidator((i: { id: number }) => z.object({ id: z.coerce.number() }).parse(i))
   .handler(({ data }) => detailBase("tv", data.id));
+
+// ---------- Discover / Filters ----------
+
+export interface DiscoverParams {
+  kind: "movie" | "tv";
+  genre?: number;
+  language?: string;
+  year?: number;
+  minRating?: number;
+  sort?: string;
+  page?: number;
+}
+
+const discoverSchema = z.object({
+  kind: z.enum(["movie", "tv"]),
+  genre: z.coerce.number().optional(),
+  language: z.string().optional(),
+  year: z.coerce.number().optional(),
+  minRating: z.coerce.number().optional(),
+  sort: z.string().optional(),
+  page: z.coerce.number().optional(),
+});
+
+export const discoverTmdb = createServerFn({ method: "GET" })
+  .inputValidator((i: DiscoverParams) => discoverSchema.parse(i))
+  .handler(async ({ data }) => {
+    const params: Record<string, string | number> = {
+      sort_by: data.sort || "popularity.desc",
+      page: data.page ?? 1,
+      include_adult: "false",
+    };
+    if (data.genre) params.with_genres = data.genre;
+    if (data.language) params.with_original_language = data.language;
+    if (data.minRating) params["vote_average.gte"] = data.minRating;
+    if (data.year) {
+      if (data.kind === "movie") params.primary_release_year = data.year;
+      else params.first_air_date_year = data.year;
+    }
+    const path = data.kind === "movie" ? "/discover/movie" : "/discover/tv";
+    const raw = await tmdb<{ results: (TmdbMovie | TmdbTv)[]; total_pages: number }>(path, params);
+    const results = raw.results.map((r) =>
+      data.kind === "movie" ? movieToSummary(r as TmdbMovie) : tvToSummary(r as TmdbTv),
+    );
+    return { results, totalPages: Math.min(raw.total_pages, 500) };
+  });
+
+export const getTmdbGenres = createServerFn({ method: "GET" })
+  .inputValidator((i: { kind: "movie" | "tv" }) => z.object({ kind: z.enum(["movie", "tv"]) }).parse(i))
+  .handler(async ({ data }) => {
+    const raw = await tmdb<{ genres: { id: number; name: string }[] }>(`/genre/${data.kind}/list`);
+    return raw.genres;
+  });
