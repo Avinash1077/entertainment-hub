@@ -72,7 +72,8 @@ function BrowseMovies() {
   const { results, genres } = Route.useLoaderData();
 
   const update = (patch: Partial<typeof search>) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch }) });
+    navigate({ search: (prev: typeof search) => ({ ...prev, ...patch }) });
+
 
   return (
     <div className="space-y-6">
