@@ -1,24 +1,70 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Hero } from "@/components/Hero";
+import { MediaRow } from "@/components/MediaRow";
+import {
+  getPopularMovies,
+  getPopularTv,
+  getTopRatedMovies,
+  getTrending,
+  getUpcomingMovies,
+} from "@/lib/tmdb.functions";
+import { getPopularAnime, getTopRatedAnime, getTrendingAnime } from "@/lib/anilist.functions";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  loader: async () => {
+    const [
+      trending,
+      popularMovies,
+      popularTv,
+      popularAnime,
+      trendingAnime,
+      topRatedMovies,
+      topRatedAnime,
+      upcoming,
+    ] = await Promise.all([
+      getTrending({ data: { window: "week" } }).catch(() => []),
+      getPopularMovies().catch(() => []),
+      getPopularTv().catch(() => []),
+      getPopularAnime().catch(() => []),
+      getTrendingAnime().catch(() => []),
+      getTopRatedMovies().catch(() => []),
+      getTopRatedAnime().catch(() => []),
+      getUpcomingMovies().catch(() => []),
+    ]);
+    return {
+      trending,
+      popularMovies,
+      popularTv,
+      popularAnime,
+      trendingAnime,
+      topRatedMovies,
+      topRatedAnime,
+      upcoming,
+    };
+  },
+  component: Home,
+  errorComponent: ({ error }) => (
+    <div className="glass rounded-xl p-6 text-sm">
+      <div className="font-semibold">Couldn't load the home feed.</div>
+      <div className="mt-1 text-muted-foreground">{error.message}</div>
+    </div>
+  ),
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const data = Route.useLoaderData();
+  const hero = data.trending[0] ?? data.popularMovies[0];
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="space-y-10">
+      <Hero item={hero} />
+      <MediaRow title="Trending Now" subtitle="What everyone's watching this week" items={data.trending} />
+      <MediaRow title="Popular Movies" items={data.popularMovies} />
+      <MediaRow title="Popular TV Series" items={data.popularTv} />
+      <MediaRow title="Trending Anime" items={data.trendingAnime} />
+      <MediaRow title="Popular Anime" items={data.popularAnime} />
+      <MediaRow title="Top Rated Movies" items={data.topRatedMovies} />
+      <MediaRow title="Top Rated Anime" items={data.topRatedAnime} />
+      <MediaRow title="Upcoming Releases" items={data.upcoming} />
     </div>
   );
 }
