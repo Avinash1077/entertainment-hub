@@ -84,7 +84,7 @@ function BrowseMovies() {
           placeholder="All genres"
           value={search.genre}
           onChange={(v) => update({ genre: v })}
-          options={genres.map((g) => ({ value: String(g.id), label: g.name }))}
+          options={genres.map((g: { id: number; name: string }) => ({ value: String(g.id), label: g.name }))}
         />
         <FilterSelect
           label="Language"
