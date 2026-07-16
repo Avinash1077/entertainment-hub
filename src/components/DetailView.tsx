@@ -1,6 +1,80 @@
 import { MediaRow } from "./MediaRow";
-import { Star, Clock, Calendar, Globe, Building2, Film, Play } from "lucide-react";
+import { Star, Clock, Calendar, Globe, Building2, Film, Play, Music2, ExternalLink } from "lucide-react";
 import type { MediaDetail } from "@/lib/types";
+import type { SoundtrackAlbum } from "@/lib/spotify.server";
+
+function fmtDuration(ms: number) {
+  const s = Math.round(ms / 1000);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+function Soundtrack({ album }: { album: SoundtrackAlbum }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="flex items-center gap-2 text-xl font-bold">
+        <Music2 className="h-5 w-5 text-[var(--brand)]" />
+        Soundtrack
+      </h2>
+      <div className="glass rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row">
+          {album.image && (
+            <img
+              src={album.image}
+              alt={album.name}
+              className="h-40 w-40 shrink-0 rounded-xl object-cover shadow-lg"
+            />
+          )}
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Original Soundtrack
+            </div>
+            <div className="text-2xl font-bold leading-tight">{album.name}</div>
+            {album.artists.length > 0 && (
+              <div className="text-sm text-muted-foreground">{album.artists.join(", ")}</div>
+            )}
+            <a
+              href={album.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-4 py-2 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
+            >
+              Open on Spotify <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+        {album.tracks.length > 0 && (
+          <ol className="mt-5 divide-y divide-white/5 rounded-xl">
+            {album.tracks.map((tr, i) => (
+              <li key={i} className="flex items-center gap-3 px-1 py-2 text-sm">
+                <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">
+                  {i + 1}
+                </span>
+                {tr.preview ? (
+                  <audio controls src={tr.preview} className="h-8 w-40 shrink-0" />
+                ) : (
+                  <span className="h-8 w-40 shrink-0" />
+                )}
+                <a
+                  href={tr.url || album.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="min-w-0 flex-1 truncate hover:text-[var(--brand)]"
+                >
+                  {tr.name}
+                </a>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {fmtDuration(tr.durationMs)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </section>
+  );
+}
 
 function Stat({
   icon: Icon,
