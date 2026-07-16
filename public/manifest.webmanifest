@@ -1,0 +1,27 @@
+{
+  "name": "Kinema",
+  "short_name": "Kinema",
+  "description": "Discover movies, TV series and anime with trailers, ratings, cast and recommendations.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#0f172a",
+  "categories": ["entertainment", "video", "music"],
+  "icons": [
+    {
+      "src": "/icons/kinema-desktop.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/kinema-mobile.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    }
+  ]
+}
