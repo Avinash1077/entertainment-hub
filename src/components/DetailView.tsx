@@ -190,7 +190,6 @@ export function DetailView({
         <Stat icon={Film} label="Source" value={detail.source} />
       </div>
 
-      {/* Trailer embed */}
       {/* Soundtrack — above the trailer */}
       {soundtrack && <Soundtrack album={soundtrack} />}
 
