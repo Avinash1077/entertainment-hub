@@ -217,5 +217,5 @@ export const getAnimeGenres = createServerFn({ method: "GET" }).handler(async ()
   const raw = await tmdb<{ genres: { id: number; name: string }[] }>("/genre/tv/list");
   // Exclude Animation itself (always applied) and news/reality/talk
   const drop = new Set([ANIMATION_GENRE_ID, 10763, 10764, 10767]);
-  return raw.genres.filter((g) => !drop.has(g.id)).map((g) => g.name);
+  return raw.genres.filter((g) => !drop.has(g.id));
 });
