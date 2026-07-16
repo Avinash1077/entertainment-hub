@@ -191,6 +191,10 @@ export function DetailView({
       </div>
 
       {/* Trailer embed */}
+      {/* Soundtrack — above the trailer */}
+      {soundtrack && <Soundtrack album={soundtrack} />}
+
+      {/* Trailer embed */}
       {detail.trailerKey && (
         <section className="space-y-3">
           <h2 className="text-xl font-bold">Trailer</h2>
