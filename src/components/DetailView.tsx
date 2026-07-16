@@ -97,7 +97,13 @@ function Stat({
   );
 }
 
-export function DetailView({ detail }: { detail: MediaDetail }) {
+export function DetailView({
+  detail,
+  soundtrack,
+}: {
+  detail: MediaDetail;
+  soundtrack?: SoundtrackAlbum | null;
+}) {
   const bg = detail.backdrop || detail.poster;
   return (
     <article className="space-y-10">
