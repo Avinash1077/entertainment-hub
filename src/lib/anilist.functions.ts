@@ -1,172 +1,189 @@
+// Anime module — now backed by TMDb as the primary data source.
+// AniList is used only as OPTIONAL enrichment (see anilist.server.ts) and
+// never causes the anime pages to fail if it's unavailable.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { IMG, tmdb } from "./tmdb.server";
 import type { MediaDetail, MediaSummary } from "./types";
 
-const ANILIST = "https://graphql.anilist.co";
-
-async function anilist<T>(query: string, variables: Record<string, unknown>): Promise<T> {
-  const res = await fetch(ANILIST, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ query, variables }),
-  });
-  if (!res.ok) throw new Error(`AniList ${res.status}`);
-  const json = (await res.json()) as { data: T; errors?: { message: string }[] };
-  if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join(", "));
-  return json.data;
-}
-
-interface AniMediaLite {
+interface TmdbTv {
   id: number;
-  title: { romaji?: string; english?: string; native?: string };
-  coverImage: { large?: string; extraLarge?: string };
-  bannerImage?: string;
-  description?: string;
-  averageScore?: number;
-  seasonYear?: number;
-  genres?: string[];
-  format?: string;
+  name: string;
+  original_name?: string;
+  overview?: string;
+  poster_path?: string | null;
+  backdrop_path?: string | null;
+  vote_average?: number;
+  first_air_date?: string;
+  genre_ids?: number[];
+  genres?: { id: number; name: string }[];
+  original_language?: string;
+  origin_country?: string[];
+  media_type?: string;
 }
 
-const toSummary = (m: AniMediaLite): MediaSummary => ({
-  id: m.id,
+const ANIMATION_GENRE_ID = 16;
+
+export function isAnimeTv(t: TmdbTv): boolean {
+  const lang = t.original_language;
+  const oc = t.origin_country ?? [];
+  const gids = t.genre_ids ?? t.genres?.map((g) => g.id) ?? [];
+  return lang === "ja" && (gids.includes(ANIMATION_GENRE_ID) || oc.includes("JP"));
+}
+
+const toAnimeSummary = (t: TmdbTv): MediaSummary => ({
+  id: t.id,
   kind: "anime",
-  title: m.title.english || m.title.romaji || m.title.native || "Untitled",
-  originalTitle: m.title.native ?? null,
-  poster: m.coverImage.extraLarge || m.coverImage.large || null,
-  backdrop: m.bannerImage ?? null,
-  overview: m.description?.replace(/<[^>]+>/g, "") ?? null,
-  rating: m.averageScore != null ? m.averageScore / 10 : null,
-  year: m.seasonYear ? String(m.seasonYear) : null,
-  genres: m.genres,
-  href: `/anime/${m.id}`,
+  title: t.name,
+  originalTitle: t.original_name,
+  poster: IMG.poster(t.poster_path),
+  backdrop: IMG.backdrop(t.backdrop_path),
+  overview: t.overview ?? null,
+  rating: t.vote_average ?? null,
+  year: t.first_air_date ? t.first_air_date.slice(0, 4) : null,
+  genres: t.genres?.map((g) => g.name),
+  href: `/anime/${t.id}`,
 });
 
-const LITE_FIELDS = `
-  id
-  title { romaji english native }
-  coverImage { large extraLarge }
-  bannerImage
-  description(asHtml: false)
-  averageScore
-  seasonYear
-  genres
-  format
-`;
+const ANIME_BASE: Record<string, string | number> = {
+  with_genres: ANIMATION_GENRE_ID,
+  with_original_language: "ja",
+};
+
+async function discoverAnimeList(
+  extra: Record<string, string | number> = {},
+): Promise<MediaSummary[]> {
+  const res = await tmdb<{ results: TmdbTv[] }>("/discover/tv", { ...ANIME_BASE, ...extra });
+  return res.results.map(toAnimeSummary);
+}
+
+export const getTrendingAnime = createServerFn({ method: "GET" }).handler(async () => {
+  // Weekly trending TV filtered to Japanese animation
+  try {
+    const res = await tmdb<{ results: TmdbTv[] }>("/trending/tv/week");
+    const filtered = res.results.filter(isAnimeTv);
+    if (filtered.length >= 6) return filtered.map(toAnimeSummary);
+  } catch {
+    // fall through
+  }
+  return discoverAnimeList({ sort_by: "popularity.desc" });
+});
+
+export const getPopularAnime = createServerFn({ method: "GET" }).handler(() =>
+  discoverAnimeList({ sort_by: "popularity.desc" }),
+);
+
+export const getTopRatedAnime = createServerFn({ method: "GET" }).handler(() =>
+  discoverAnimeList({ sort_by: "vote_average.desc", "vote_count.gte": 200 }),
+);
 
 export const searchAnime = createServerFn({ method: "GET" })
   .inputValidator((i: { q: string }) => z.object({ q: z.string() }).parse(i))
-  .handler(async ({ data }) => {
-    if (!data.q.trim()) return [] as MediaSummary[];
-    const q = `query($s:String){ Page(perPage:20){ media(search:$s, type:ANIME, sort:SEARCH_MATCH){ ${LITE_FIELDS} } } }`;
-    const res = await anilist<{ Page: { media: AniMediaLite[] } }>(q, { s: data.q });
-    return res.Page.media.map(toSummary);
+  .handler(async ({ data }): Promise<MediaSummary[]> => {
+    const q = data.q.trim();
+    if (!q) return [];
+    const res = await tmdb<{ results: TmdbTv[] }>("/search/tv", { query: q });
+    return res.results.filter(isAnimeTv).map(toAnimeSummary);
   });
 
-async function listBy(sort: string): Promise<MediaSummary[]> {
-  const q = `query($sort:[MediaSort]){ Page(perPage:20){ media(type:ANIME, sort:$sort){ ${LITE_FIELDS} } } }`;
-  const res = await anilist<{ Page: { media: AniMediaLite[] } }>(q, { sort: [sort] });
-  return res.Page.media.map(toSummary);
+// ---------- Detail (TMDb primary + optional AniList extras) ----------
+
+interface TmdbCredits {
+  cast: { id: number; name: string; character?: string; profile_path?: string | null }[];
+  crew: { id: number; name: string; job: string }[];
 }
-
-export const getTrendingAnime = createServerFn({ method: "GET" }).handler(() =>
-  listBy("TRENDING_DESC"),
-);
-export const getPopularAnime = createServerFn({ method: "GET" }).handler(() =>
-  listBy("POPULARITY_DESC"),
-);
-export const getTopRatedAnime = createServerFn({ method: "GET" }).handler(() => listBy("SCORE_DESC"));
-
-interface AniMediaFull extends AniMediaLite {
-  episodes?: number;
-  duration?: number;
-  status?: string;
-  source?: string;
-  season?: string;
-  studios: { nodes: { name: string; isAnimationStudio: boolean }[] };
-  trailer?: { id: string; site: string } | null;
-  characters: {
-    edges: {
-      role: string;
-      node: { id: number; name: { full: string }; image: { medium: string | null } | null };
-      voiceActors: { id: number; name: { full: string }; image: { medium: string | null } | null; language: string }[];
-    }[];
-  };
-  relations: { edges: { relationType: string; node: AniMediaLite }[] };
-  recommendations: { nodes: { mediaRecommendation: AniMediaLite | null }[] };
-  startDate: { year: number | null; month: number | null; day: number | null };
+interface TmdbVideos {
+  results: { key: string; site: string; name: string; type: string; official?: boolean }[];
 }
 
 export const getAnime = createServerFn({ method: "GET" })
   .inputValidator((i: { id: number }) => z.object({ id: z.coerce.number() }).parse(i))
   .handler(async ({ data }): Promise<MediaDetail> => {
-    const q = `query($id:Int){
-      Media(id:$id, type:ANIME){
-        ${LITE_FIELDS}
-        episodes duration status source season
-        startDate { year month day }
-        studios(isMain:true) { nodes { name isAnimationStudio } }
-        trailer { id site }
-        characters(sort: ROLE, perPage: 12) {
-          edges {
-            role
-            node { id name { full } image { medium } }
-            voiceActors(language: JAPANESE) { id name { full } image { medium } language }
-          }
-        }
-        relations { edges { relationType node { ${LITE_FIELDS} } } }
-        recommendations(sort: RATING_DESC, perPage: 12) {
-          nodes { mediaRecommendation { ${LITE_FIELDS} } }
-        }
+    const raw = await tmdb<
+      TmdbTv & {
+        credits: TmdbCredits;
+        videos: TmdbVideos;
+        similar: { results: TmdbTv[] };
+        recommendations: { results: TmdbTv[] };
+        episode_run_time?: number[];
+        number_of_seasons?: number;
+        number_of_episodes?: number;
+        status?: string;
+        production_companies?: { name: string }[];
+        seasons?: {
+          season_number: number;
+          name: string;
+          episode_count: number;
+          air_date: string | null;
+          poster_path: string | null;
+        }[];
       }
-    }`;
-    const res = await anilist<{ Media: AniMediaFull }>(q, { id: data.id });
-    const m = res.Media;
-    const base = toSummary(m);
-    const cast = m.characters.edges.map((e) => ({
-      character: e.node.name.full,
-      actor: e.voiceActors[0]?.name.full ?? "Unknown",
-      profile: e.voiceActors[0]?.image?.medium ?? e.node.image?.medium ?? null,
-    }));
-    const startDate =
-      m.startDate.year && m.startDate.month && m.startDate.day
-        ? `${m.startDate.year}-${String(m.startDate.month).padStart(2, "0")}-${String(m.startDate.day).padStart(2, "0")}`
-        : m.startDate.year
-          ? String(m.startDate.year)
-          : null;
-    return {
-      ...base,
-      status: m.status ?? null,
-      runtime: m.duration ?? null,
-      episodes: m.episodes ?? null,
-      language: "ja",
-      studios: m.studios.nodes.filter((s) => s.isAnimationStudio).map((s) => s.name),
-      releaseDate: startDate,
-      trailerKey: m.trailer?.site === "youtube" ? m.trailer.id : null,
-      japaneseTitle: m.title.native ?? null,
-      englishTitle: m.title.english ?? null,
-      source: m.source ?? null,
-      season: [m.season, m.seasonYear].filter(Boolean).join(" "),
-      voiceActors: cast,
-      similar: m.relations.edges
-        .filter((e) => e.node && (e.relationType === "SEQUEL" || e.relationType === "PREQUEL" || e.relationType === "SIDE_STORY" || e.relationType === "ALTERNATIVE"))
-        .map((e) => toSummary(e.node))
-        .slice(0, 12),
-      recommendations: m.recommendations.nodes
-        .map((n) => n.mediaRecommendation)
-        .filter((n): n is AniMediaLite => !!n)
-        .map(toSummary),
+    >(`/tv/${data.id}`, {
+      append_to_response: "credits,videos,similar,recommendations",
+    });
+
+    const summary = toAnimeSummary(raw);
+    const trailer =
+      raw.videos.results.find(
+        (v) => v.site === "YouTube" && v.type === "Trailer" && v.official,
+      ) ||
+      raw.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
+      raw.videos.results.find((v) => v.site === "YouTube");
+
+    const detail: MediaDetail = {
+      ...summary,
+      status: raw.status ?? null,
+      runtime: raw.episode_run_time?.[0] ?? null,
+      language: raw.original_language ?? "ja",
+      studios: raw.production_companies?.map((p) => p.name),
+      releaseDate: raw.first_air_date ?? null,
+      trailerKey: trailer?.key ?? null,
+      seasons: raw.number_of_seasons ?? null,
+      episodes: raw.number_of_episodes ?? null,
+      episodeRuntime: raw.episode_run_time,
+      seasonList: raw.seasons?.map((s) => ({
+        number: s.season_number,
+        name: s.name,
+        episodeCount: s.episode_count,
+        airDate: s.air_date,
+        poster: IMG.poster(s.poster_path),
+      })),
+      cast: raw.credits.cast.slice(0, 20).map((c) => ({
+        id: c.id,
+        name: c.name,
+        character: c.character ?? null,
+        profile: IMG.profile(c.profile_path ?? null),
+      })),
+      similar: raw.similar.results.map(toAnimeSummary).slice(0, 12),
+      recommendations: raw.recommendations.results.map(toAnimeSummary).slice(0, 12),
     };
+
+    // OPTIONAL: enrich with AniList metadata. Any failure is swallowed.
+    try {
+      const { getAniListExtras } = await import("./anilist.server");
+      const extras = await getAniListExtras(summary.title, summary.year);
+      if (extras) {
+        if (extras.japaneseTitle) detail.japaneseTitle = extras.japaneseTitle;
+        if (extras.englishTitle) detail.englishTitle = extras.englishTitle;
+        if (extras.source) detail.source = extras.source;
+        if (extras.season) detail.season = extras.season;
+        if (extras.studios.length) detail.studios = extras.studios;
+        if (extras.voiceActors.length) detail.voiceActors = extras.voiceActors;
+      }
+    } catch {
+      // silently ignore
+    }
+
+    return detail;
   });
 
-// ---------- Discover ----------
+// ---------- Discover / Filters ----------
 
 export interface AnimeDiscoverParams {
-  genre?: string;
+  genre?: string; // additional TV genre id (as string)
   year?: number;
   minRating?: number;
   sort?: string;
-  format?: string;
   page?: number;
 }
 
@@ -175,40 +192,30 @@ const animeDiscoverSchema = z.object({
   year: z.coerce.number().optional(),
   minRating: z.coerce.number().optional(),
   sort: z.string().optional(),
-  format: z.string().optional(),
   page: z.coerce.number().optional(),
 });
 
 export const discoverAnime = createServerFn({ method: "GET" })
   .inputValidator((i: AnimeDiscoverParams) => animeDiscoverSchema.parse(i))
   .handler(async ({ data }) => {
-    const q = `query($sort:[MediaSort],$genre:String,$year:Int,$score:Int,$format:MediaFormat,$page:Int){
-      Page(perPage:24, page:$page){
-        pageInfo { hasNextPage currentPage lastPage }
-        media(type:ANIME, sort:$sort, genre:$genre, seasonYear:$year, averageScore_greater:$score, format:$format){
-          ${LITE_FIELDS}
-        }
-      }
-    }`;
-    const variables: Record<string, unknown> = {
-      sort: [data.sort || "POPULARITY_DESC"],
+    const params: Record<string, string | number> = {
+      ...ANIME_BASE,
+      sort_by: data.sort || "popularity.desc",
       page: data.page ?? 1,
     };
-    if (data.genre) variables.genre = data.genre;
-    if (data.year) variables.year = data.year;
-    if (data.minRating) variables.score = Math.round(data.minRating * 10) - 1;
-    if (data.format) variables.format = data.format;
-    const res = await anilist<{
-      Page: { pageInfo: { hasNextPage: boolean; currentPage: number; lastPage: number }; media: AniMediaLite[] };
-    }>(q, variables);
+    if (data.genre) params.with_genres = `${ANIMATION_GENRE_ID},${data.genre}`;
+    if (data.year) params.first_air_date_year = data.year;
+    if (data.minRating) params["vote_average.gte"] = data.minRating;
+    const raw = await tmdb<{ results: TmdbTv[]; total_pages: number }>("/discover/tv", params);
     return {
-      results: res.Page.media.map(toSummary),
-      totalPages: res.Page.pageInfo.lastPage,
+      results: raw.results.map(toAnimeSummary),
+      totalPages: Math.min(raw.total_pages, 500),
     };
   });
 
 export const getAnimeGenres = createServerFn({ method: "GET" }).handler(async () => {
-  const q = `query { GenreCollection }`;
-  const res = await anilist<{ GenreCollection: string[] }>(q, {});
-  return res.GenreCollection.filter((g) => g && g !== "Hentai");
+  const raw = await tmdb<{ genres: { id: number; name: string }[] }>("/genre/tv/list");
+  // Exclude Animation itself (always applied) and news/reality/talk
+  const drop = new Set([ANIMATION_GENRE_ID, 10763, 10764, 10767]);
+  return raw.genres.filter((g) => !drop.has(g.id));
 });

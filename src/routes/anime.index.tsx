@@ -8,10 +8,9 @@ import { BrowseHeader } from "./movies";
 
 const schema = z.object({
   genre: fallback(z.string(), "").default(""),
-  format: fallback(z.string(), "").default(""),
   year: fallback(z.string(), "").default(""),
   minRating: fallback(z.string(), "").default(""),
-  sort: fallback(z.string(), "POPULARITY_DESC").default("POPULARITY_DESC"),
+  sort: fallback(z.string(), "popularity.desc").default("popularity.desc"),
 });
 
 export const Route = createFileRoute("/anime/")({
@@ -22,7 +21,6 @@ export const Route = createFileRoute("/anime/")({
       discoverAnime({
         data: {
           genre: deps.genre || undefined,
-          format: deps.format || undefined,
           year: deps.year ? Number(deps.year) : undefined,
           minRating: deps.minRating ? Number(deps.minRating) : undefined,
           sort: deps.sort,
@@ -36,31 +34,28 @@ export const Route = createFileRoute("/anime/")({
   head: () => ({
     meta: [
       { title: "Browse Anime — Kinema" },
-      { name: "description", content: "Filter and discover anime series, movies, OVAs and specials by genre, year and rating." },
+      {
+        name: "description",
+        content:
+          "Filter and discover Japanese animation — series, films and specials — by genre, year and rating.",
+      },
     ],
   }),
 });
 
-const FORMATS = [
-  { value: "TV", label: "TV Series" },
-  { value: "MOVIE", label: "Movie" },
-  { value: "OVA", label: "OVA" },
-  { value: "ONA", label: "ONA" },
-  { value: "SPECIAL", label: "Special" },
-];
-
+const BASE_YEAR = 2026;
 const YEARS = Array.from({ length: 40 }, (_, i) => {
-  const y = new Date().getFullYear() - i;
+  const y = BASE_YEAR - i;
   return { value: String(y), label: String(y) };
 });
 
 const RATINGS = [9, 8, 7, 6, 5].map((r) => ({ value: String(r), label: `${r}+` }));
 
 const SORTS = [
-  { value: "POPULARITY_DESC", label: "Popularity" },
-  { value: "SCORE_DESC", label: "Rating" },
-  { value: "TRENDING_DESC", label: "Trending" },
-  { value: "START_DATE_DESC", label: "Newest" },
+  { value: "popularity.desc", label: "Popularity" },
+  { value: "vote_average.desc", label: "Rating" },
+  { value: "first_air_date.desc", label: "Newest" },
+  { value: "first_air_date.asc", label: "Oldest" },
 ];
 
 function BrowseAnime() {
@@ -73,19 +68,43 @@ function BrowseAnime() {
 
   return (
     <div className="space-y-6">
-      <BrowseHeader Icon={Sparkles} title="Browse Anime" subtitle="Series, movies, OVAs and specials" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-        <FilterSelect label="Genre" placeholder="All genres" value={search.genre}
+      <BrowseHeader
+        Icon={Sparkles}
+        title="Browse Anime"
+        subtitle="Japanese animation from TMDb"
+      />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <FilterSelect
+          label="Extra genre"
+          placeholder="Any genre"
+          value={search.genre}
           onChange={(v) => update({ genre: v })}
-          options={genres.map((g: string) => ({ value: g, label: g }))} />
-        <FilterSelect label="Format" placeholder="Any format" value={search.format}
-          onChange={(v) => update({ format: v })} options={FORMATS} />
-        <FilterSelect label="Year" placeholder="Any year" value={search.year}
-          onChange={(v) => update({ year: v })} options={YEARS} />
-        <FilterSelect label="Min rating" placeholder="Any rating" value={search.minRating}
-          onChange={(v) => update({ minRating: v })} options={RATINGS} />
-        <FilterSelect label="Sort" placeholder="Popularity" value={search.sort}
-          onChange={(v) => update({ sort: v })} options={SORTS} />
+          options={genres.map((g: { id: number; name: string }) => ({
+            value: String(g.id),
+            label: g.name,
+          }))}
+        />
+        <FilterSelect
+          label="Year"
+          placeholder="Any year"
+          value={search.year}
+          onChange={(v) => update({ year: v })}
+          options={YEARS}
+        />
+        <FilterSelect
+          label="Min rating"
+          placeholder="Any rating"
+          value={search.minRating}
+          onChange={(v) => update({ minRating: v })}
+          options={RATINGS}
+        />
+        <FilterSelect
+          label="Sort"
+          placeholder="Popularity"
+          value={search.sort}
+          onChange={(v) => update({ sort: v })}
+          options={SORTS}
+        />
       </div>
       <BrowseGrid items={results} />
     </div>

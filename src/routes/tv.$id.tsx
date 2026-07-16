@@ -1,17 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DetailView } from "@/components/DetailView";
 import { getTv } from "@/lib/tmdb.functions";
+import { getSoundtrack } from "@/lib/spotify.functions";
 
 export const Route = createFileRoute("/tv/$id")({
-  loader: ({ params }) => getTv({ data: { id: Number(params.id) } }),
+  loader: async ({ params }) => {
+    const detail = await getTv({ data: { id: Number(params.id) } });
+    const soundtrack = await getSoundtrack({
+      data: { title: detail.title, year: detail.year ?? null },
+    }).catch(() => null);
+    return { detail, soundtrack };
+  },
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.title} — Kinema` },
-          { name: "description", content: loaderData.overview ?? "" },
-          { property: "og:title", content: loaderData.title },
-          ...(loaderData.backdrop
-            ? [{ property: "og:image", content: loaderData.backdrop }]
+          { title: `${loaderData.detail.title} — Kinema` },
+          { name: "description", content: loaderData.detail.overview ?? "" },
+          { property: "og:title", content: loaderData.detail.title },
+          ...(loaderData.detail.backdrop
+            ? [{ property: "og:image", content: loaderData.detail.backdrop }]
             : []),
         ]
       : [{ title: "TV Series — Kinema" }],
@@ -26,6 +33,6 @@ export const Route = createFileRoute("/tv/$id")({
 });
 
 function TvPage() {
-  const detail = Route.useLoaderData();
-  return <DetailView detail={detail} />;
+  const { detail, soundtrack } = Route.useLoaderData();
+  return <DetailView detail={detail} soundtrack={soundtrack} />;
 }
