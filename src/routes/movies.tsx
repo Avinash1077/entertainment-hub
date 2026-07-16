@@ -53,7 +53,7 @@ const LANGS = [
 ];
 
 const YEARS = Array.from({ length: 40 }, (_, i) => {
-  const y = new Date().getFullYear() - i;
+  const y = 2026 - i;
   return { value: String(y), label: String(y) };
 });
 
