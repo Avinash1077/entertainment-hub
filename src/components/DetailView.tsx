@@ -28,45 +28,50 @@ function Soundtrack({ album }: { album: SoundtrackAlbum }) {
           )}
           <div className="min-w-0 flex-1 space-y-2">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              Original Soundtrack
+              Soundtrack
             </div>
             <div className="text-2xl font-bold leading-tight">{album.name}</div>
-            {album.artists.length > 0 && (
-              <div className="text-sm text-muted-foreground">{album.artists.join(", ")}</div>
-            )}
-            <a
-              href={album.url}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-4 py-2 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
-            >
-              Open on Spotify <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            <div className="text-sm text-muted-foreground">
+              Composer: {album.artists.length > 0 ? album.artists.join(", ") : "Various Artists"}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={album.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-4 py-2 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
+              >
+                Spotify <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold text-muted-foreground">
+                30 sec previews
+              </span>
+            </div>
           </div>
         </div>
         {album.tracks.length > 0 && (
           <ol className="mt-5 divide-y divide-white/5 rounded-xl">
             {album.tracks.map((tr, i) => (
-              <li key={i} className="flex items-center gap-3 px-1 py-2 text-sm">
-                <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">
-                  {i + 1}
-                </span>
-                {tr.preview ? (
-                  <audio controls src={tr.preview} className="h-8 w-40 shrink-0" />
-                ) : (
-                  <span className="h-8 w-40 shrink-0" />
-                )}
+              <li key={i} className="grid grid-cols-[32px_minmax(0,1fr)_60px] items-center gap-3 px-1 py-3 text-sm sm:grid-cols-[32px_240px_minmax(0,1fr)_60px]">
+                <span className="text-right text-xs text-muted-foreground">{i + 1}</span>
+                <div className="flex items-center gap-2">
+                  {tr.preview ? (
+                    <audio controls src={tr.preview} className="h-8 w-40 shrink-0" />
+                  ) : (
+                    <span className="h-8 w-40 shrink-0 rounded-xl bg-white/5 text-center text-[11px] leading-8 text-muted-foreground">
+                      No preview
+                    </span>
+                  )}
+                </div>
                 <a
                   href={tr.url || album.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="min-w-0 flex-1 truncate hover:text-[var(--brand)]"
+                  className="min-w-0 truncate hover:text-[var(--brand)]"
                 >
                   {tr.name}
                 </a>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {fmtDuration(tr.durationMs)}
-                </span>
+                <span className="text-xs text-muted-foreground">{fmtDuration(tr.durationMs)}</span>
               </li>
             ))}
           </ol>
@@ -190,9 +195,6 @@ export function DetailView({
         <Stat icon={Film} label="Source" value={detail.source} />
       </div>
 
-      {/* Soundtrack — above the trailer */}
-      {soundtrack && <Soundtrack album={soundtrack} />}
-
       {/* Trailer embed */}
       {detail.trailerKey && (
         <section className="space-y-3">
@@ -208,6 +210,9 @@ export function DetailView({
           </div>
         </section>
       )}
+
+      {/* Soundtrack — below the trailer */}
+      {soundtrack && <Soundtrack album={soundtrack} />}
 
       {/* Anime-specific: voice actors */}
       {detail.voiceActors && detail.voiceActors.length > 0 && (
