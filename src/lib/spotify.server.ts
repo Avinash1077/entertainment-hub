@@ -56,9 +56,14 @@ export async function findSoundtrack(
     const query = `${title} soundtrack`;
     const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=album&limit=10`;
     const searchRes = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (!searchRes.ok) return null;
+    console.log("[spotify] search", query, "status", searchRes.status);
+    if (!searchRes.ok) {
+      console.log("[spotify] search body", await searchRes.text().catch(() => ""));
+      return null;
+    }
     const data = (await searchRes.json()) as { albums?: { items?: SpotifyAlbumHit[] } };
     const items = data.albums?.items ?? [];
+    console.log("[spotify] items", items.length);
     if (items.length === 0) return null;
 
     // Prefer album types that look like soundtracks; then match year if provided.
