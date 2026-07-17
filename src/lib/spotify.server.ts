@@ -5,6 +5,7 @@ let cachedToken: { token: string; expires: number } | null = null;
 async function getSpotifyToken(): Promise<string | null> {
   const id = process.env.SPOTIFY_CLIENT_ID;
   const secret = process.env.SPOTIFY_CLIENT_SECRET;
+  console.log("[spotify] token check id?", !!id, "secret?", !!secret);
   if (!id || !secret) return null;
   if (cachedToken && cachedToken.expires > Date.now() + 30_000) return cachedToken.token;
   try {
