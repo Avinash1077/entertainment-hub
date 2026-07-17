@@ -84,7 +84,7 @@ function TrackRow({
 function Soundtrack({ album, title }: { album: SoundtrackAlbum; title: string }) {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const query = encodeURIComponent(`${title} soundtrack`);
-  const appleUrl = `https://music.apple.com/us/search?term=${query}`;
+  const spotifyUrl = `https://open.spotify.com/search/${query}`;
   const ytmUrl = `https://music.youtube.com/search?q=${query}`;
 
   return (
