@@ -113,17 +113,17 @@ function Soundtrack({ album, title }: { album: SoundtrackAlbum; title: string })
                 href={album.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-4 py-1.5 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
-              >
-                Spotify <ExternalLink className="h-3 w-3" />
-              </a>
-              <a
-                href={appleUrl}
-                target="_blank"
-                rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
               >
                 Apple Music <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href={spotifyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-4 py-1.5 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
+              >
+                Spotify <ExternalLink className="h-3 w-3" />
               </a>
               <a
                 href={ytmUrl}
