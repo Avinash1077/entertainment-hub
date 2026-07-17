@@ -296,7 +296,7 @@ export function DetailView({
       )}
 
       {/* Soundtrack — below the trailer */}
-      {soundtrack && <Soundtrack album={soundtrack} />}
+      {soundtrack && <Soundtrack album={soundtrack} title={detail.title} />}
 
       {/* Anime-specific: voice actors */}
       {detail.voiceActors && detail.voiceActors.length > 0 && (
