@@ -1,5 +1,6 @@
 import { MediaRow } from "./MediaRow";
-import { Star, Clock, Calendar, Globe, Building2, Film, Play, Music2, ExternalLink } from "lucide-react";
+import { useRef, useState } from "react";
+import { Star, Clock, Calendar, Globe, Building2, Film, Play, Pause, ExternalLink } from "lucide-react";
 import type { MediaDetail } from "@/lib/types";
 import type { SoundtrackAlbum } from "@/lib/spotify.server";
 
@@ -10,71 +11,154 @@ function fmtDuration(ms: number) {
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
-function Soundtrack({ album }: { album: SoundtrackAlbum }) {
+function TrackRow({
+  index,
+  name,
+  artists,
+  durationMs,
+  preview,
+  url,
+  playingId,
+  setPlayingId,
+  id,
+}: {
+  index: number;
+  name: string;
+  artists: string;
+  durationMs: number;
+  preview: string | null;
+  url: string;
+  playingId: string | null;
+  setPlayingId: (id: string | null) => void;
+  id: string;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isPlaying = playingId === id;
+
+  const toggle = () => {
+    if (!preview) return;
+    if (!audioRef.current) {
+      audioRef.current = new Audio(preview);
+      audioRef.current.addEventListener("ended", () => setPlayingId(null));
+    }
+    if (isPlaying) {
+      audioRef.current.pause();
+      setPlayingId(null);
+    } else {
+      audioRef.current.currentTime = 0;
+      void audioRef.current.play();
+      setPlayingId(id);
+    }
+  };
+
+  return (
+    <li className="group flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/[0.04]">
+      <button
+        onClick={toggle}
+        disabled={!preview}
+        aria-label={preview ? (isPlaying ? "Pause preview" : "Play 30 second preview") : "No preview"}
+        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 transition ${
+          preview ? "bg-white/5 hover:bg-[var(--brand)] hover:text-black" : "bg-white/5 opacity-40"
+        } ${isPlaying ? "bg-[var(--brand)] text-black" : ""}`}
+      >
+        {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
+      </button>
+      <div className="min-w-0 flex-1">
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="block truncate text-sm font-semibold hover:text-[var(--brand)]"
+        >
+          {name}
+        </a>
+        <div className="truncate text-xs text-muted-foreground">{artists}</div>
+      </div>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+        {fmtDuration(durationMs)}
+      </span>
+    </li>
+  );
+}
+
+function Soundtrack({ album, title }: { album: SoundtrackAlbum; title: string }) {
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const query = encodeURIComponent(`${title} soundtrack`);
+  const appleUrl = `https://music.apple.com/us/search?term=${query}`;
+  const ytmUrl = `https://music.youtube.com/search?q=${query}`;
+
   return (
     <section className="space-y-4">
-      <h2 className="flex items-center gap-2 text-xl font-bold">
-        <Music2 className="h-5 w-5 text-[var(--brand)]" />
-        Soundtrack
-      </h2>
       <div className="glass rounded-2xl p-4 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="flex flex-col gap-5 sm:flex-row">
           {album.image && (
             <img
               src={album.image}
               alt={album.name}
-              className="h-40 w-40 shrink-0 rounded-xl object-cover shadow-lg"
+              className="h-44 w-44 shrink-0 rounded-xl object-cover shadow-lg"
             />
           )}
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">
-              Soundtrack
-            </div>
-            <div className="text-2xl font-bold leading-tight">{album.name}</div>
-            <div className="text-sm text-muted-foreground">
-              Composer: {album.artists.length > 0 ? album.artists.join(", ") : "Various Artists"}
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                Soundtrack
+              </div>
+              <div className="mt-1 text-2xl font-bold leading-tight">{album.name}</div>
+              <div className="text-sm text-muted-foreground">
+                {album.artists.length > 0 ? album.artists.join(", ") : "Various Artists"}
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <a
                 href={album.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#1DB954] px-4 py-2 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-4 py-1.5 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
               >
-                Spotify <ExternalLink className="h-3.5 w-3.5" />
+                Spotify <ExternalLink className="h-3 w-3" />
               </a>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold text-muted-foreground">
-                30 sec previews
-              </span>
+              <a
+                href={appleUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black transition-transform hover:scale-[1.03]"
+              >
+                Apple Music <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href={ytmUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FF0033] px-4 py-1.5 text-xs font-semibold text-white transition-transform hover:scale-[1.03]"
+              >
+                YouTube Music <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
           </div>
         </div>
+
         {album.tracks.length > 0 && (
-          <ol className="mt-5 divide-y divide-white/5 rounded-xl">
-            {album.tracks.map((tr, i) => (
-              <li key={i} className="grid grid-cols-[32px_minmax(0,1fr)_60px] items-center gap-3 px-1 py-3 text-sm sm:grid-cols-[32px_240px_minmax(0,1fr)_60px]">
-                <span className="text-right text-xs text-muted-foreground">{i + 1}</span>
-                <div className="flex items-center gap-2">
-                  {tr.preview ? (
-                    <audio controls src={tr.preview} className="h-8 w-40 shrink-0" />
-                  ) : (
-                    <span className="h-8 w-40 shrink-0 rounded-xl bg-white/5 text-center text-[11px] leading-8 text-muted-foreground">
-                      No preview
-                    </span>
-                  )}
-                </div>
-                <a
-                  href={tr.url || album.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="min-w-0 truncate hover:text-[var(--brand)]"
-                >
-                  {tr.name}
-                </a>
-                <span className="text-xs text-muted-foreground">{fmtDuration(tr.durationMs)}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-6">
+            <div className="mb-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+              Tracklist ({album.tracks.length}) · 30 sec previews
+            </div>
+            <ol className="divide-y divide-white/5">
+              {album.tracks.map((tr, i) => (
+                <TrackRow
+                  key={i}
+                  id={`t-${i}`}
+                  index={i + 1}
+                  name={tr.name}
+                  artists={album.artists.join(", ") || "Various Artists"}
+                  durationMs={tr.durationMs}
+                  preview={tr.preview}
+                  url={tr.url || album.url}
+                  playingId={playingId}
+                  setPlayingId={setPlayingId}
+                />
+              ))}
+            </ol>
+          </div>
         )}
       </div>
     </section>
