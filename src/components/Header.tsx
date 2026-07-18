@@ -1,16 +1,58 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, Clapperboard } from "lucide-react";
+import { Search, Clapperboard, Download } from "lucide-react";
 import { useEffect, useState } from "react";
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
 
 export function Header() {
   const navigate = useNavigate();
   const search = useRouterState({ select: (s) => s.location.search as { q?: string } });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [q, setQ] = useState(search.q ?? "");
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
     setQ(search.q ?? "");
   }, [search.q]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia?.("(display-mode: standalone)");
+    if (mql?.matches || (navigator as unknown as { standalone?: boolean }).standalone) {
+      setInstalled(true);
+    }
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) {
+      alert(
+        "To install Kinema:\n\n• Chrome/Edge: click the install icon in the address bar\n• iOS Safari: Share → Add to Home Screen\n• Android: menu → Add to Home screen"
+      );
+      return;
+    }
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setInstalled(true);
+    setInstallPrompt(null);
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +115,30 @@ export function Header() {
             />
           </div>
         </form>
+
+        {!installed && (
+          <button
+            type="button"
+            onClick={handleInstall}
+            className="hidden sm:inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+            style={{ background: "var(--gradient-brand)", boxShadow: "var(--shadow-glow)" }}
+            aria-label="Install Kinema app"
+          >
+            <Download className="h-4 w-4" />
+            Install
+          </button>
+        )}
+        {!installed && (
+          <button
+            type="button"
+            onClick={handleInstall}
+            className="sm:hidden shrink-0 grid h-9 w-9 place-items-center rounded-full text-white"
+            style={{ background: "var(--gradient-brand)" }}
+            aria-label="Install Kinema app"
+          >
+            <Download className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </header>
   );
