@@ -1,6 +1,11 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, Clapperboard } from "lucide-react";
+import { Search, Clapperboard, Download } from "lucide-react";
 import { useEffect, useState } from "react";
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
 
 export function Header() {
   const navigate = useNavigate();
