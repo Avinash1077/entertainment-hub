@@ -115,6 +115,30 @@ export function Header() {
             />
           </div>
         </form>
+
+        {!installed && (
+          <button
+            type="button"
+            onClick={handleInstall}
+            className="hidden sm:inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
+            style={{ background: "var(--gradient-brand)", boxShadow: "var(--shadow-glow)" }}
+            aria-label="Install Kinema app"
+          >
+            <Download className="h-4 w-4" />
+            Install
+          </button>
+        )}
+        {!installed && (
+          <button
+            type="button"
+            onClick={handleInstall}
+            className="sm:hidden shrink-0 grid h-9 w-9 place-items-center rounded-full text-white"
+            style={{ background: "var(--gradient-brand)" }}
+            aria-label="Install Kinema app"
+          >
+            <Download className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </header>
   );
