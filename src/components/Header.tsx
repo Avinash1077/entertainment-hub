@@ -12,10 +12,47 @@ export function Header() {
   const search = useRouterState({ select: (s) => s.location.search as { q?: string } });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [q, setQ] = useState(search.q ?? "");
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
     setQ(search.q ?? "");
   }, [search.q]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia?.("(display-mode: standalone)");
+    if (mql?.matches || (navigator as unknown as { standalone?: boolean }).standalone) {
+      setInstalled(true);
+    }
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) {
+      alert(
+        "To install Kinema:\n\n• Chrome/Edge: click the install icon in the address bar\n• iOS Safari: Share → Add to Home Screen\n• Android: menu → Add to Home screen"
+      );
+      return;
+    }
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setInstalled(true);
+    setInstallPrompt(null);
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
