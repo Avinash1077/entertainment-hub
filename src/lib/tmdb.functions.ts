@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { IMG, tmdb } from "./tmdb.server";
+import { IMG, tmdb, fetchSeasonEpisodes } from "./tmdb.server";
 import type { MediaDetail, MediaSummary } from "./types";
 
 interface TmdbMovie {
@@ -243,3 +243,9 @@ export const getTmdbGenres = createServerFn({ method: "GET" })
     const raw = await tmdb<{ genres: { id: number; name: string }[] }>(`/genre/${data.kind}/list`);
     return raw.genres;
   });
+
+export const getSeasonEpisodes = createServerFn({ method: "GET" })
+  .inputValidator((i: { tvId: number; season: number }) =>
+    z.object({ tvId: z.coerce.number(), season: z.coerce.number() }).parse(i),
+  )
+  .handler(({ data }) => fetchSeasonEpisodes(data.tvId, data.season));
