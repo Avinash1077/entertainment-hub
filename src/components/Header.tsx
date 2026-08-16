@@ -73,16 +73,24 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 glass-strong">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
-        {canGoBack && (
-          <button
-            type="button"
-            onClick={() => router.history.back()}
-            className="shrink-0 grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
-            aria-label="Go back"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window !== "undefined" && window.history.length > 1) {
+              router.history.back();
+            } else {
+              navigate({ to: "/" });
+            }
+          }}
+          className={
+            "shrink-0 grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/5 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground " +
+            (canGoBack ? "" : "pointer-events-none invisible")
+          }
+          aria-label="Go back"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <div
             className="grid h-9 w-9 place-items-center rounded-lg"
