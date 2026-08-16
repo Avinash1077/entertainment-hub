@@ -344,23 +344,14 @@ export function DetailView({
       {detail.seasonList && detail.seasonList.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-xl font-bold">Seasons</h2>
-          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid gap-3">
             {detail.seasonList.map((s) => (
-              <div key={s.number} className="glass flex gap-3 rounded-xl p-3">
-                {s.poster && (
-                  <img src={s.poster} alt={s.name} className="h-24 w-16 rounded-md object-cover" />
-                )}
-                <div className="min-w-0">
-                  <div className="font-semibold">{s.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {s.episodeCount} episodes {s.airDate ? `· ${s.airDate.slice(0, 4)}` : ""}
-                  </div>
-                </div>
-              </div>
+              <SeasonItem key={s.number} tvId={Number(detail.id)} season={s} />
             ))}
           </div>
         </section>
       )}
+
 
       {/* Similar */}
       {detail.similar && detail.similar.length > 0 && (
