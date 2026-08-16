@@ -37,3 +37,39 @@ export async function tmdb<T = unknown>(
   }
   return (await res.json()) as T;
 }
+
+export interface EpisodeItem {
+  number: number;
+  name: string;
+  overview: string | null;
+  airDate: string | null;
+  runtime: number | null;
+  rating: number | null;
+  still: string | null;
+}
+
+export async function fetchSeasonEpisodes(
+  tvId: number,
+  seasonNumber: number,
+): Promise<EpisodeItem[]> {
+  const raw = await tmdb<{
+    episodes?: {
+      episode_number: number;
+      name: string;
+      overview?: string;
+      air_date?: string | null;
+      runtime?: number | null;
+      vote_average?: number | null;
+      still_path?: string | null;
+    }[];
+  }>(`/tv/${tvId}/season/${seasonNumber}`);
+  return (raw.episodes ?? []).map((e) => ({
+    number: e.episode_number,
+    name: e.name,
+    overview: e.overview || null,
+    airDate: e.air_date ?? null,
+    runtime: e.runtime ?? null,
+    rating: e.vote_average ?? null,
+    still: e.still_path ? `https://image.tmdb.org/t/p/w300${e.still_path}` : null,
+  }));
+}
