@@ -165,6 +165,107 @@ function Soundtrack({ album, title }: { album: SoundtrackAlbum; title: string })
   );
 }
 
+type SeasonMeta = {
+  number: number;
+  name: string;
+  episodeCount: number;
+  airDate: string | null;
+  poster: string | null;
+};
+
+function SeasonItem({ tvId, season }: { tvId: number; season: SeasonMeta }) {
+  const [open, setOpen] = useState(false);
+  const [episodes, setEpisodes] = useState<EpisodeItem[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = async () => {
+    const next = !open;
+    setOpen(next);
+    if (next && !episodes && !loading) {
+      setLoading(true);
+      setError(null);
+      try {
+        const eps = await getSeasonEpisodes({ data: { tvId, season: season.number } });
+        setEpisodes(eps);
+      } catch {
+        setError("Couldn't load episodes for this season.");
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  return (
+    <div className="glass overflow-hidden rounded-xl">
+      <button
+        onClick={toggle}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-white/[0.04]"
+      >
+        {season.poster && (
+          <img src={season.poster} alt={season.name} className="h-24 w-16 rounded-md object-cover" />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold">{season.name}</div>
+          <div className="text-xs text-muted-foreground">
+            {season.episodeCount} episodes {season.airDate ? `· ${season.airDate.slice(0, 4)}` : ""}
+          </div>
+        </div>
+        <ChevronDown
+          className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div className="border-t border-white/5 px-3 py-2">
+          {loading && <div className="py-3 text-sm text-muted-foreground">Loading episodes…</div>}
+          {error && <div className="py-3 text-sm text-red-400">{error}</div>}
+          {episodes && episodes.length === 0 && !loading && (
+            <div className="py-3 text-sm text-muted-foreground">No episodes listed.</div>
+          )}
+          <ul className="divide-y divide-white/5">
+            {episodes?.map((e) => (
+              <li key={e.number} className="flex gap-3 py-3">
+                {e.still ? (
+                  <img
+                    src={e.still}
+                    alt={e.name}
+                    loading="lazy"
+                    className="h-16 w-28 shrink-0 rounded-md object-cover"
+                  />
+                ) : (
+                  <div className="h-16 w-28 shrink-0 rounded-md bg-white/5" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      E{String(e.number).padStart(2, "0")}
+                    </span>
+                    <span className="truncate text-sm font-semibold">{e.name}</span>
+                    {e.rating != null && e.rating > 0 && (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-yellow-400">
+                        <Star className="h-3 w-3 fill-yellow-400" />
+                        {e.rating.toFixed(1)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    {[e.airDate, e.runtime ? `${e.runtime} min` : null].filter(Boolean).join(" · ")}
+                  </div>
+                  {e.overview && (
+                    <p className="mt-1 line-clamp-2 text-xs text-foreground/70">{e.overview}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Stat({
   icon: Icon,
   label,
