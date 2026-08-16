@@ -1,8 +1,10 @@
 import { MediaRow } from "./MediaRow";
 import { useRef, useState } from "react";
-import { Star, Clock, Calendar, Globe, Building2, Film, Play, Pause, ExternalLink } from "lucide-react";
+import { Star, Clock, Calendar, Globe, Building2, Film, Play, Pause, ExternalLink, ChevronDown } from "lucide-react";
 import type { MediaDetail } from "@/lib/types";
 import type { SoundtrackAlbum } from "@/lib/spotify.server";
+import type { EpisodeItem } from "@/lib/tmdb.server";
+import { getSeasonEpisodes } from "@/lib/tmdb.functions";
 
 function fmtDuration(ms: number) {
   const s = Math.round(ms / 1000);
