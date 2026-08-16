@@ -9,11 +9,13 @@ type BeforeInstallPromptEvent = Event & {
 
 export function Header() {
   const navigate = useNavigate();
+  const router = useRouter();
   const search = useRouterState({ select: (s) => s.location.search as { q?: string } });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [q, setQ] = useState(search.q ?? "");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
+  const canGoBack = pathname !== "/";
 
   useEffect(() => {
     setQ(search.q ?? "");
