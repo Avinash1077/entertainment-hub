@@ -1,5 +1,5 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, Clapperboard, Download } from "lucide-react";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
+import { Search, Clapperboard, Download, ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type BeforeInstallPromptEvent = Event & {
@@ -9,11 +9,13 @@ type BeforeInstallPromptEvent = Event & {
 
 export function Header() {
   const navigate = useNavigate();
+  const router = useRouter();
   const search = useRouterState({ select: (s) => s.location.search as { q?: string } });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [q, setQ] = useState(search.q ?? "");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
+  const canGoBack = pathname !== "/";
 
   useEffect(() => {
     setQ(search.q ?? "");
@@ -71,6 +73,16 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 glass-strong">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6">
+        {canGoBack && (
+          <button
+            type="button"
+            onClick={() => router.history.back()}
+            className="shrink-0 grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        )}
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <div
             className="grid h-9 w-9 place-items-center rounded-lg"
