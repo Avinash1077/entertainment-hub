@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { Star, Clock, Calendar, Globe, Building2, Film, Play, Pause, ExternalLink, ChevronDown } from "lucide-react";
 import type { MediaDetail } from "@/lib/types";
 import type { SoundtrackAlbum } from "@/lib/spotify.server";
-import type { EpisodeItem } from "@/lib/tmdb.server";
 import { getSeasonEpisodes } from "@/lib/tmdb.functions";
 
 function fmtDuration(ms: number) {
@@ -166,6 +165,16 @@ function Soundtrack({ album, title }: { album: SoundtrackAlbum; title: string })
     </section>
   );
 }
+
+type EpisodeItem = {
+  number: number;
+  name: string;
+  overview: string | null;
+  airDate: string | null;
+  runtime: number | null;
+  rating: number | null;
+  still: string | null;
+};
 
 type SeasonMeta = {
   number: number;
