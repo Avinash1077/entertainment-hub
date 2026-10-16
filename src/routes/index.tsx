@@ -46,17 +46,17 @@ export const Route = createFileRoute("/")({
   errorComponent: ({ error }) => (
     <div className="glass rounded-xl p-6 text-sm">
       <div className="font-semibold">Couldn't load the home feed.</div>
-      <div className="mt-1 text-muted-foreground">{error.message}</div>
+      <div className="mt-1 text-muted-foreground">{error instanceof Error ? error.message : String(error)}</div>
     </div>
   ),
 });
 
 function Home() {
   const data = Route.useLoaderData();
-  const hero = data.trending[0] ?? data.popularMovies[0];
+  const heroItems = data.trending.length ? data.trending : data.popularMovies;
   return (
     <div className="space-y-10">
-      <Hero item={hero} />
+      <Hero items={heroItems} />
       <MediaRow title="Trending Now" subtitle="What everyone's watching this week" items={data.trending} />
       <MediaRow title="Popular Movies" items={data.popularMovies} />
       <MediaRow title="Popular TV Series" items={data.popularTv} />
