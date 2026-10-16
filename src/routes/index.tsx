@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
   errorComponent: ({ error }) => (
     <div className="glass rounded-xl p-6 text-sm">
       <div className="font-semibold">Couldn't load the home feed.</div>
-      <div className="mt-1 text-muted-foreground">{error.message}</div>
+      <div className="mt-1 text-muted-foreground">{error instanceof Error ? error.message : String(error)}</div>
     </div>
   ),
 });

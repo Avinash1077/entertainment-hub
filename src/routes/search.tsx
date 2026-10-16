@@ -18,7 +18,7 @@ export const Route = createFileRoute("/search")({
   errorComponent: ({ error }) => (
     <div className="glass rounded-xl p-6 text-sm">
       <div className="font-semibold">Search failed.</div>
-      <div className="text-muted-foreground">{error.message}</div>
+      <div className="text-muted-foreground">{error instanceof Error ? error.message : String(error)}</div>
     </div>
   ),
 });

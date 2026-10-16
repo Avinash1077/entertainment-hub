@@ -27,7 +27,7 @@ export const Route = createFileRoute("/movie/$id")({
   errorComponent: ({ error }) => (
     <div className="glass rounded-xl p-6">
       <div className="font-semibold">Couldn't load this movie.</div>
-      <div className="text-sm text-muted-foreground">{error.message}</div>
+      <div className="text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</div>
     </div>
   ),
 });
