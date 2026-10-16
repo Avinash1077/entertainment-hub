@@ -53,10 +53,10 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const data = Route.useLoaderData();
-  const hero = data.trending[0] ?? data.popularMovies[0];
+  const heroItems = data.trending.length ? data.trending : data.popularMovies;
   return (
     <div className="space-y-10">
-      <Hero item={hero} />
+      <Hero items={heroItems} />
       <MediaRow title="Trending Now" subtitle="What everyone's watching this week" items={data.trending} />
       <MediaRow title="Popular Movies" items={data.popularMovies} />
       <MediaRow title="Popular TV Series" items={data.popularTv} />

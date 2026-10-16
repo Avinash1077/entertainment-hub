@@ -1,0 +1,1 @@
+- [ ] Home top banner: rotate multiple titles every 5s
