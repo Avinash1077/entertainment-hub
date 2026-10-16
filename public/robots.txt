@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://entertainment-hub-4.onrender.com/sitemap.xml
