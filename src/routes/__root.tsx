@@ -36,6 +36,16 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   console.error(error);
   const router = useRouter();
   useEffect(() => {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (/dynamically imported module|Importing a module script failed|Loading chunk/i.test(msg)) {
+      if (!sessionStorage.getItem("kinema-chunk-reload")) {
+        sessionStorage.setItem("kinema-chunk-reload", "1");
+        window.location.reload();
+        return;
+      }
+    } else {
+      sessionStorage.removeItem("kinema-chunk-reload");
+    }
     reportLovableError(error as Error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
