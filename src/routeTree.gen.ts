@@ -15,6 +15,8 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as AnimeIndexRouteImport } from './routes/anime.index'
 import { Route as AnimeIdRouteImport } from './routes/anime.$id'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as FreeIndexRouteImport } from './routes/free.index'
+import { Route as FreeIdRouteImport } from './routes/free.$id'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
 import { Route as TvIndexRouteImport } from './routes/tv.index'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
@@ -49,6 +51,16 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreeIndexRoute = FreeIndexRouteImport.update({
+  id: '/free/',
+  path: '/free/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreeIdRoute = FreeIdRouteImport.update({
+  id: '/free/$id',
+  path: '/free/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MovieIdRoute = MovieIdRouteImport.update({
   id: '/movie/$id',
   path: '/movie/$id',
@@ -71,9 +83,11 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
   '/api/chat': typeof ApiChatRoute
+  '/free/$id': typeof FreeIdRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
   '/anime/': typeof AnimeIndexRoute
+  '/free/': typeof FreeIndexRoute
   '/tv/': typeof TvIndexRoute
 }
 export interface FileRoutesByTo {
@@ -82,9 +96,11 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
   '/api/chat': typeof ApiChatRoute
+  '/free/$id': typeof FreeIdRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
   '/anime': typeof AnimeIndexRoute
+  '/free': typeof FreeIndexRoute
   '/tv': typeof TvIndexRoute
 }
 export interface FileRoutesById {
@@ -94,9 +110,11 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
   '/api/chat': typeof ApiChatRoute
+  '/free/$id': typeof FreeIdRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
   '/anime/': typeof AnimeIndexRoute
+  '/free/': typeof FreeIndexRoute
   '/tv/': typeof TvIndexRoute
 }
 export interface FileRouteTypes {
@@ -107,9 +125,11 @@ export interface FileRouteTypes {
     | '/search'
     | '/anime/$id'
     | '/api/chat'
+    | '/free/$id'
     | '/movie/$id'
     | '/tv/$id'
     | '/anime/'
+    | '/free/'
     | '/tv/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -118,9 +138,11 @@ export interface FileRouteTypes {
     | '/search'
     | '/anime/$id'
     | '/api/chat'
+    | '/free/$id'
     | '/movie/$id'
     | '/tv/$id'
     | '/anime'
+    | '/free'
     | '/tv'
   id:
     | '__root__'
@@ -129,9 +151,11 @@ export interface FileRouteTypes {
     | '/search'
     | '/anime/$id'
     | '/api/chat'
+    | '/free/$id'
     | '/movie/$id'
     | '/tv/$id'
     | '/anime/'
+    | '/free/'
     | '/tv/'
   fileRoutesById: FileRoutesById
 }
@@ -141,9 +165,11 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   AnimeIdRoute: typeof AnimeIdRoute
   ApiChatRoute: typeof ApiChatRoute
+  FreeIdRoute: typeof FreeIdRoute
   MovieIdRoute: typeof MovieIdRoute
   TvIdRoute: typeof TvIdRoute
   AnimeIndexRoute: typeof AnimeIndexRoute
+  FreeIndexRoute: typeof FreeIndexRoute
   TvIndexRoute: typeof TvIndexRoute
 }
 
@@ -191,6 +217,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/free/': {
+      id: '/free/'
+      path: '/free'
+      fullPath: '/free/'
+      preLoaderRoute: typeof FreeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/free/$id': {
+      id: '/free/$id'
+      path: '/free/$id'
+      fullPath: '/free/$id'
+      preLoaderRoute: typeof FreeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/movie/$id': {
       id: '/movie/$id'
       path: '/movie/$id'
@@ -221,9 +261,11 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   AnimeIdRoute: AnimeIdRoute,
   ApiChatRoute: ApiChatRoute,
+  FreeIdRoute: FreeIdRoute,
   MovieIdRoute: MovieIdRoute,
   TvIdRoute: TvIdRoute,
   AnimeIndexRoute: AnimeIndexRoute,
+  FreeIndexRoute: FreeIndexRoute,
   TvIndexRoute: TvIndexRoute,
 }
 export const routeTree = rootRouteImport
