@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Film, Tv, Sparkles, Star } from "lucide-react";
+import { Film, Tv, Sparkles, Star, Popcorn } from "lucide-react";
 import type { MediaSummary } from "@/lib/types";
 
 const kindMeta = {
   movie: { label: "Movie", Icon: Film },
   tv: { label: "TV", Icon: Tv },
   anime: { label: "Anime", Icon: Sparkles },
+  classic: { label: "Free", Icon: Popcorn },
 } as const;
 
 export function MediaCard({ item }: { item: MediaSummary }) {
