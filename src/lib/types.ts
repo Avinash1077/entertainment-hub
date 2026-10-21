@@ -1,4 +1,4 @@
-export type MediaKind = "movie" | "tv" | "anime";
+export type MediaKind = "movie" | "tv" | "anime" | "classic";
 
 export interface MediaSummary {
   id: string | number;
