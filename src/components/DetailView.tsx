@@ -411,6 +411,10 @@ export function DetailView({
       {/* Soundtrack — below the trailer */}
       {soundtrack && <Soundtrack album={soundtrack} title={detail.title} />}
 
+      {/* Full movie — pasted legal video link, plays inline */}
+      <FullMoviePlayer href={detail.href} title={detail.title} />
+
+
       {/* Anime-specific: voice actors */}
       {detail.voiceActors && detail.voiceActors.length > 0 && (
         <section className="space-y-3">
