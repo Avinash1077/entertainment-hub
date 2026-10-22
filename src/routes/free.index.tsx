@@ -4,7 +4,7 @@ import { Popcorn, PlayCircle, Search, AlertTriangle } from "lucide-react";
 import { BrowseGrid } from "@/components/BrowseGrid";
 import { FilterSelect } from "@/components/BrowseGrid";
 import { BrowseHeader } from "./movies";
-import { CLASSIC_COLLECTIONS, CLASSIC_SORTS, searchClassics, type ClassicSort } from "@/lib/archive.client";
+import { CLASSIC_COLLECTIONS, CLASSIC_SORTS, searchClassics, type ClassicSort } from "@/lib/archive";
 import type { MediaSummary } from "@/lib/types";
 
 export const Route = createFileRoute("/free/")({
