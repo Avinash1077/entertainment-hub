@@ -98,10 +98,11 @@ export function FullMoviePlayer({ href, title }: { href: string; title: string }
       <button
         type="button"
         onClick={start}
-        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.03]"
+        className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.03]"
+        style={{ background: "var(--gradient-brand)" }}
       >
-        <Play className="h-4 w-4 fill-current" />
-        Play full movie
+        <Play className="h-4 w-4 fill-white" />
+        Watch now
       </button>
 
       {open && (
