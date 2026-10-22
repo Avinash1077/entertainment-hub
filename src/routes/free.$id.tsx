@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Calendar, Clock, User, PlayCircle, AlertTriangle, Loader2 } from "lucide-react";
-import { getClassic, type ClassicDetail } from "@/lib/archive.client";
+import { getClassic, type ClassicDetail } from "@/lib/archive";
 
 export const Route = createFileRoute("/free/$id")({
   head: () => ({
