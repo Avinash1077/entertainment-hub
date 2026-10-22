@@ -4,6 +4,7 @@ import { Star, Clock, Calendar, Globe, Building2, Film, Play, Pause, ExternalLin
 import type { MediaDetail } from "@/lib/types";
 import type { SoundtrackAlbum } from "@/lib/spotify.server";
 import { getSeasonEpisodes } from "@/lib/tmdb.functions";
+import { FullMoviePlayer } from "./FullMoviePlayer";
 
 function fmtDuration(ms: number) {
   const s = Math.round(ms / 1000);
