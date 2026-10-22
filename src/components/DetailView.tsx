@@ -4,6 +4,7 @@ import { Star, Clock, Calendar, Globe, Building2, Film, Play, Pause, ExternalLin
 import type { MediaDetail } from "@/lib/types";
 import type { SoundtrackAlbum } from "@/lib/spotify.server";
 import { getSeasonEpisodes } from "@/lib/tmdb.functions";
+import { FullMoviePlayer } from "./FullMoviePlayer";
 
 function fmtDuration(ms: number) {
   const s = Math.round(ms / 1000);
@@ -409,6 +410,10 @@ export function DetailView({
 
       {/* Soundtrack — below the trailer */}
       {soundtrack && <Soundtrack album={soundtrack} title={detail.title} />}
+
+      {/* Full movie — pasted legal video link, plays inline */}
+      <FullMoviePlayer href={detail.href} title={detail.title} />
+
 
       {/* Anime-specific: voice actors */}
       {detail.voiceActors && detail.voiceActors.length > 0 && (

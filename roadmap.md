@@ -1,2 +1,2 @@
 - [ ] Home top banner: rotate multiple titles every 5s
-- [ ] Play full movie: player with upload path for user-owned videos on detail pages
+- [x] Play full movie: player with pasteable link on detail pages (done 2026-10-22)
