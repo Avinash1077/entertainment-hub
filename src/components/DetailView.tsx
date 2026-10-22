@@ -364,18 +364,21 @@ export function DetailView({
             {detail.overview && (
               <p className="max-w-3xl text-base text-foreground/85">{detail.overview}</p>
             )}
-            {detail.trailerKey && (
-              <a
-                href={`https://www.youtube.com/watch?v=${detail.trailerKey}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.03]"
-                style={{ background: "var(--gradient-brand)" }}
-              >
-                <Play className="h-4 w-4 fill-white" />
-                Watch trailer
-              </a>
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {detail.trailerKey && (
+                <a
+                  href={`https://www.youtube.com/watch?v=${detail.trailerKey}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.03]"
+                  style={{ background: "var(--gradient-brand)" }}
+                >
+                  <Play className="h-4 w-4 fill-white" />
+                  Watch trailer
+                </a>
+              )}
+              <FullMoviePlayer href={detail.href} title={detail.title} />
+            </div>
           </div>
         </div>
       </div>
@@ -410,10 +413,6 @@ export function DetailView({
 
       {/* Soundtrack — below the trailer */}
       {soundtrack && <Soundtrack album={soundtrack} title={detail.title} />}
-
-      {/* Full movie — pasted legal video link, plays inline */}
-      <FullMoviePlayer href={detail.href} title={detail.title} />
-
 
       {/* Anime-specific: voice actors */}
       {detail.voiceActors && detail.voiceActors.length > 0 && (
